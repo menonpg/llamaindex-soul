@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llamaindex-soul"
+version = "0.1.0"
+description = "Markdown-native chat storage for LlamaIndex. Human-readable, git-versionable, powered by soul-agent."
+readme = "README.md"
+license = "MIT"
+authors = [{name = "Prahlad G. Menon", email = "menon.prahlad@gmail.com"}]
+keywords = ["llamaindex", "llama-index", "memory", "chat", "ai", "agents", "llm", "markdown", "soul", "rag"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+requires-python = ">=3.10"
+dependencies = [
+    "soul-agent>=0.1.7",
+    "llama-index-core>=0.10.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0.0"]
+
+[project.urls]
+Homepage = "https://github.com/menonpg/llamaindex-soul"
+Documentation = "https://github.com/menonpg/llamaindex-soul#readme"
+Repository = "https://github.com/menonpg/llamaindex-soul"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["llamaindex_soul*"]
