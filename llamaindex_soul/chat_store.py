@@ -55,6 +55,7 @@ class SoulChatStore(BaseChatStore):
     storage_dir: str = Field(default="./chat_memory")
     use_hybrid: bool = Field(default=True)
     provider: str = Field(default="anthropic")
+    mode: str = Field(default="auto")
     
     # Private attributes
     _store: Dict[str, List[ChatMessage]] = PrivateAttr(default_factory=dict)
@@ -66,6 +67,7 @@ class SoulChatStore(BaseChatStore):
         storage_dir: str = "./chat_memory",
         use_hybrid: bool = True,
         provider: str = "anthropic",
+        mode: str = "auto",
         **kwargs
     ):
         """
@@ -75,8 +77,11 @@ class SoulChatStore(BaseChatStore):
             storage_dir: Directory to store chat files
             use_hybrid: Enable soul-agent RAG+RLM retrieval
             provider: LLM provider for hybrid retrieval
+            mode: soul-agent HybridAgent mode ("auto"|"rag"|"rlm"|"graph"|
+                  "xmemory"|"xmemory-llm"|...). Pass "xmemory" to use the
+                  v0.3.0 hierarchical decouple-then-aggregate retrieval.
         """
-        super().__init__(storage_dir=storage_dir, use_hybrid=use_hybrid, provider=provider, **kwargs)
+        super().__init__(storage_dir=storage_dir, use_hybrid=use_hybrid, provider=provider, mode=mode, **kwargs)
         
         self._storage_path = Path(storage_dir)
         self._storage_path.mkdir(parents=True, exist_ok=True)
@@ -191,11 +196,19 @@ class SoulChatStore(BaseChatStore):
                         encoding="utf-8"
                     )
                 
-                self._hybrid_agents[key] = _HybridAgent(
-                    soul_path=str(soul_path),
-                    memory_path=str(self._get_file_path(key)),
-                    provider=self.provider,
-                )
+                try:
+                    self._hybrid_agents[key] = _HybridAgent(
+                        soul_path=str(soul_path),
+                        memory_path=str(self._get_file_path(key)),
+                        provider=self.provider,
+                        mode=self.mode,
+                    )
+                except TypeError:
+                    self._hybrid_agents[key] = _HybridAgent(
+                        soul_path=str(soul_path),
+                        memory_path=str(self._get_file_path(key)),
+                        provider=self.provider,
+                    )
             
             agent = self._hybrid_agents[key]
             if hasattr(agent, 'remember'):
